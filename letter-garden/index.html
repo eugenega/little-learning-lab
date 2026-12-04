@@ -26,12 +26,10 @@
       --lilac-line: #d1c4e3;
       --peach: #fae8d5;
       --peach-line: #e5c7a6;
-      --success: #285a3b;
-      --success-bg: #dceccb;
-      --success-line: #71966a;
-      --retry: #834b38;
-      --retry-bg: #faeee3;
-      --retry-line: #d7a88b;
+      --success: #236c42;
+      --success-line: #174929;
+      --retry: #a33c37;
+      --retry-line: #722d29;
       --display: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
       --letters: "Atkinson Hyperlegible Next", system-ui, sans-serif;
       --gutter: clamp(0.75rem, 3.6vw, 2rem);
@@ -494,7 +492,7 @@
       background: var(--tile);
       color: var(--tile-ink);
       box-shadow: 0 4px 0 var(--tile-line);
-      transition: box-shadow 160ms ease, translate 160ms ease, border-color 160ms ease, background 160ms ease;
+      transition: box-shadow 160ms ease, translate 160ms ease;
     }
 
     .choice:nth-child(2) {
@@ -524,16 +522,18 @@
     }
 
     .choice.is-correct {
-      --tile: var(--success-bg);
+      --tile: var(--success);
       --tile-line: var(--success-line);
-      --tile-ink: var(--success);
+      --tile-ink: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--tile-line), 0 4px 0 var(--tile-line);
       animation: match 240ms ease-out;
     }
 
     .choice.is-tried {
-      --tile: var(--retry-bg);
+      --tile: var(--retry);
       --tile-line: var(--retry-line);
-      --tile-ink: var(--retry);
+      --tile-ink: var(--surface);
+      border: 1px dashed var(--tile-ink);
     }
 
     @keyframes match {
@@ -561,8 +561,9 @@
       place-items: center;
       width: 1.4rem;
       height: 1.4rem;
-      border: 1px solid currentColor;
       border-radius: 50%;
+      background: var(--tile-ink);
+      color: var(--tile);
       font-weight: 800;
       line-height: 1;
     }
