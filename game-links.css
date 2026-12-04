@@ -1,0 +1,99 @@
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.masthead, body > main { flex: none; }
+
+body > main { padding-bottom: 0; }
+
+.game-footer {
+  flex: none;
+  margin-block-start: auto;
+  padding-block: 1rem;
+}
+
+.game-links {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+
+.game-links a {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  color: var(--forest);
+  border-radius: 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 750;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  touch-action: manipulation;
+}
+
+.game-links a:hover, .game-links a:focus-visible {
+  background: var(--mint);
+}
+
+@media (max-width: 44rem), (max-height: 35rem) {
+  .game-footer { padding-block: 0.45rem 0.15rem; }
+  .game-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
+    gap: 0.2rem;
+    padding-top: 0;
+  }
+  .game-links a { padding-inline: 0.15rem; font-size: clamp(0.75rem, 3.4vw, 0.9rem); }
+  .choice { min-height: clamp(3.5rem, 11cqh, 6rem); }
+}
+
+@container game-screen (max-height: 30rem) {
+  .finish-art { display: none; }
+}
+
+@container game-screen (max-height: 38rem) {
+  .hero { padding-block: clamp(0.5rem, 1.55cqh, 1.05rem); }
+}
+
+@container game-screen (max-height: 28rem) {
+  .game-footer { padding-block: 0.25rem 0.125rem; }
+  .game-links a { min-height: 2rem; }
+}
+
+@media (orientation: portrait) {
+  @container game-screen (max-height: 24rem) {
+    .masthead { padding-block: 0.15rem; }
+    .range, .modes { margin-block: 0.3rem; }
+    .board { padding-block: 0.35rem; }
+  }
+}
+
+@media (orientation: landscape) and (max-height: 35rem) {
+  @container game-screen (max-height: 26rem) {
+    body > main { grid-template-columns: minmax(6.75rem, 1fr) minmax(0, 3fr); gap: 0.3rem; }
+    .hero { display: none; }
+    .range, .modes { grid-column: 1; align-self: center; }
+    .range { justify-self: stretch; padding-inline: 0.4rem; white-space: normal; }
+    .range-value { white-space: nowrap; }
+    .modes { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+    .range + .board, .modes + .board { grid-column: 2; }
+    .play { gap: 0.35rem; }
+    .choice { min-height: 3rem; }
+  }
+
+  @container game-screen (max-height: 15rem) {
+    .masthead { padding-block: 0.1rem; }
+    .actions .action { padding-inline: 0.45rem; font-size: 0.875rem; }
+    .game-footer { padding-block: 0.15rem 0; }
+  }
+}
+
+@container game-screen ((max-height: 26rem) and (orientation: landscape)) or ((max-width: 23rem) and (max-height: 24rem)) {
+  .answers h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

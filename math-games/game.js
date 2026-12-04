@@ -27,6 +27,11 @@ const game = {
     deckSize: () => 10,
     question: fractionQuestion,
   },
+  clock: {
+    settingsKey: "clockGardenSettings",
+    deckSize: (interval) => 12 * (60 / Number(interval)),
+    question: clockQuestion,
+  },
 }[operation];
 
 const languages = {
@@ -83,6 +88,18 @@ const languages = {
       board: "Fraction practice",
       heading: "Pick the shaded fraction",
     },
+    clock: {
+      label: "Time step",
+      steps: { 60: "1h", 5: "5m", 10: "10m", 15: "15m", 30: "30min" },
+      lead: "What time",
+      emphasis: "is it?",
+      tip: "The short hand shows hours. The long hand shows minutes.",
+      board: "Clock practice",
+      heading: "Pick the time",
+      onHour: "The short hand points to {hour}. The long hand points to 12.",
+      betweenHours: "The short hand is between {hour} and {nextHour}. The long hand points to {mark}.",
+      correct: "Yes! It’s {result}.",
+    },
   },
   es: {
     language: "Idioma",
@@ -136,6 +153,18 @@ const languages = {
       tip: "Todas las partes son del mismo tamaño.",
       board: "Práctica de fracciones",
       heading: "Elige la fracción sombreada",
+    },
+    clock: {
+      label: "Intervalo",
+      steps: { 60: "1 h", 5: "5 min", 10: "10 min", 15: "15 min", 30: "30 min" },
+      lead: "¿Qué hora",
+      emphasis: "es?",
+      tip: "La manecilla corta marca las horas. La larga marca los minutos.",
+      board: "Práctica del reloj",
+      heading: "Elige la hora",
+      onHour: "La manecilla corta apunta al {hour}. La larga apunta al 12.",
+      betweenHours: "La manecilla corta está entre el {hour} y el {nextHour}. La larga apunta al {mark}.",
+      correct: "¡Sí! La hora es {result}.",
     },
   },
   ru: {
@@ -191,6 +220,18 @@ const languages = {
       board: "Упражнение с дробями",
       heading: "Выбери закрашенную долю",
     },
+    clock: {
+      label: "Шаг",
+      steps: { 60: "1 ч", 5: "5 мин", 10: "10 мин", 15: "15 мин", 30: "30 мин" },
+      lead: "Который",
+      emphasis: "час?",
+      tip: "Короткая стрелка показывает часы. Длинная показывает минуты.",
+      board: "Упражнение с часами",
+      heading: "Выбери время",
+      onHour: "Короткая стрелка на {hour}. Длинная стрелка на 12.",
+      betweenHours: "Короткая стрелка между числами {hour} и {nextHour}. Длинная стрелка на {mark}.",
+      correct: "Верно! На часах {result}.",
+    },
   },
 };
 
@@ -210,6 +251,7 @@ const choices = [...document.querySelectorAll(".choice")].map((button) => ({
   mark: button.querySelector(".mark"),
 }));
 const fractionShape = get("fraction-shape");
+const clockFace = get("clock-face");
 const audioPlayer = new Audio();
 const audioAvailable = Boolean(audioPlayer.canPlayType("audio/mpeg"));
 const rounds = new Map();
@@ -310,6 +352,29 @@ function fractionQuestion(sample) {
   return makeQuestion({ denominator, result: fractionValue(denominator) }, nearby(denominator, 1, 10).map(fractionValue));
 }
 
+function clockTime(hour, minute) {
+  return `${hour}:${String(minute).padStart(2, "0")}`;
+}
+
+function clockQuestion(sample, interval) {
+  const step = Number(interval);
+  const slot = sample * step;
+  const hourIndex = Math.floor(slot / 60);
+  const hour = hourIndex || 12;
+  const minute = slot % 60;
+  const nextHour = hour % 12 + 1;
+  const result = clockTime(hour, minute);
+  const minutes = new Set([minute, (minute + step) % 60, (minute + 60 - step) % 60]);
+  const alternatives = [];
+  for (const offset of [-2, -1, 0, 1, 2]) {
+    const otherHour = (hourIndex + offset + 12) % 12 || 12;
+    for (const otherMinute of minutes) {
+      if (otherHour !== hour || otherMinute !== minute) alternatives.push(clockTime(otherHour, otherMinute));
+    }
+  }
+  return makeQuestion({ hour, minute, nextHour, result }, alternatives);
+}
+
 function newRound(setting) {
   return {
     questions: drawSamples(setting).map((sample) => game.question(sample, setting)),
@@ -339,6 +404,7 @@ function updateProgress(round) {
 function answerFeedback(round, question) {
   if (round.correct) {
     if (fractionShape) return text(question.denominator === 1 ? "wholeCircle" : "correctFraction", question);
+    if (clockFace) return format(languages[activeLanguage].clock.correct, question);
     return text("correctEquation", { ...question, symbol: game.symbol });
   }
   if (round.tried.size === 2) return text("hint", question);
@@ -397,6 +463,59 @@ function drawFraction(denominator) {
   }
 }
 
+function drawClock(hour, minute) {
+  const context = clockFace.getContext("2d");
+  const center = clockFace.width / 2;
+  const radius = center - 6;
+  const colors = getComputedStyle(clockFace);
+  const ink = colors.getPropertyValue("--ink").trim();
+  const tick = colors.getPropertyValue("--clock-tick").trim();
+  const point = (mark, distance) => {
+    const angle = mark * Math.PI / 30 - Math.PI / 2;
+    return [center + distance * Math.cos(angle), center + distance * Math.sin(angle)];
+  };
+
+  context.clearRect(0, 0, clockFace.width, clockFace.height);
+  context.lineWidth = 8;
+  context.strokeStyle = ink;
+  context.fillStyle = colors.getPropertyValue("--surface").trim();
+  context.beginPath();
+  context.arc(center, center, radius, 0, 2 * Math.PI);
+  context.fill();
+  context.stroke();
+
+  context.fillStyle = ink;
+  context.font = `800 ${radius * 0.19}px system-ui, sans-serif`;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineCap = "round";
+  for (let mark = 0; mark < 60; mark++) {
+    const hourMark = mark % 5 === 0;
+    context.strokeStyle = hourMark ? ink : tick;
+    context.lineWidth = hourMark ? 5 : 2.5;
+    context.beginPath();
+    context.moveTo(...point(mark, radius * (hourMark ? 0.88 : 0.92)));
+    context.lineTo(...point(mark, radius * 0.95));
+    context.stroke();
+    if (hourMark) context.fillText(mark / 5 || 12, ...point(mark, radius * 0.74));
+  }
+
+  for (const [mark, length, width, color] of [
+    [minute, 0.62, 11, colors.getPropertyValue("--clock-minute").trim()],
+    [(hour + minute / 60) * 5, 0.4, 20, ink],
+  ]) {
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.beginPath();
+    context.moveTo(center, center);
+    context.lineTo(...point(mark, radius * length));
+    context.stroke();
+  }
+  context.beginPath();
+  context.arc(center, center, 13, 0, 2 * Math.PI);
+  context.fill();
+}
+
 function renderRound() {
   const round = currentRound();
   const question = round.questions[round.index];
@@ -408,6 +527,13 @@ function renderRound() {
   if (fractionShape) {
     drawFraction(question.denominator);
     prompt.setAttribute("aria-label", text(question.denominator === 1 ? "shadedWhole" : "shaded", question));
+  } else if (clockFace) {
+    drawClock(question.hour, question.minute);
+    const { onHour, betweenHours } = languages[activeLanguage].clock;
+    prompt.setAttribute("aria-label", format(question.minute ? betweenHours : onHour, {
+      ...question,
+      mark: question.minute / 5,
+    }));
   } else {
     get("left-number").textContent = question.left;
     get("right-number").textContent = question.right;
@@ -450,6 +576,9 @@ function setLanguage() {
   if (difficultySelect) get("range-label").textContent = copy.label;
   const all = difficultySelect?.querySelector('option[value="all"]');
   if (all) all.textContent = text("all");
+  if (copy.steps) {
+    for (const option of difficultySelect.options) option.textContent = copy.steps[option.value];
+  }
   if (fractionShape) get("prompt-caption").textContent = text("caption");
   if (audioStatus.textContent) audioStatus.textContent = text("audioUnavailable");
   syncSound();
@@ -491,6 +620,7 @@ function voiceClip(round) {
   if (round.correct) return clips[correctVoiceKeys[round.index % correctVoiceKeys.length]];
   if (round.tried.size === 1) return clips.retry;
   if (fractionShape) return clips.fractions;
+  if (clockFace) return clips.clock;
   const { left, right } = question;
   // Combine MP3 frames so one playback starts from the player's tap.
   return btoa(atob(clips.numbers[left]) + atob(clips[game.operatorClip]) + atob(clips.numbers[right]));

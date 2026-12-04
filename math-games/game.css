@@ -398,6 +398,19 @@ main { padding: 0.3rem 0 clamp(2rem, 6vw, 4rem); }
   margin-block: 0.25rem;
 }
 
+.clock-face {
+  --clock-minute: #55446e;
+  --clock-tick: #738477;
+  display: block;
+  width: min(100%, 11.5rem);
+  height: auto;
+}
+
+body[data-operation="clock"] .prompt {
+  grid-template-rows: 1fr;
+  padding-block: 0.4rem;
+}
+
 .prompt-caption {
   color: #68572e;
   font-size: 0.875rem;
@@ -494,6 +507,11 @@ main { padding: 0.3rem 0 clamp(2rem, 6vw, 4rem); }
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
+}
+
+body[data-operation="clock"] .choice-value {
+  font-size: clamp(0.875rem, calc(9.75cqi - 0.25rem), 3.25rem);
+  white-space: nowrap;
 }
 
 .mark {
@@ -728,13 +746,15 @@ main { padding: 0.3rem 0 clamp(2rem, 6vw, 4rem); }
 
   .prompt { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 0.2rem 0.35rem 0.4rem; }
   .equation { font-size: clamp(1.125rem, min(22cqi, 15dvh), 5rem); }
-  .fraction-shape { width: min(100%, 22dvh, 9rem); }
+  .fraction-shape { width: min(100%, 21cqh, 8.5rem); }
+  .clock-face { width: min(100%, 27dvh, 11rem); }
   .prompt-caption { font-size: clamp(0.625rem, 2.7vw, 0.75rem); letter-spacing: 0.065em; }
   .answers h2 { margin-bottom: 0.4rem; font-size: clamp(1rem, 4.65vw, 1.45rem); line-height: 1.1; }
   .choices { gap: 0.45rem; }
   .choice { min-height: clamp(3.5rem, 12dvh, 6.75rem); padding: 0.2rem; }
   .choice-value { font-size: clamp(1.25rem, min(10.5cqi, 7.2dvh), 4rem); }
   .mark { inset: 0.23rem 0.23rem auto auto; width: 1.2rem; height: 1.2rem; }
+  body[data-operation="clock"] .choice { padding-top: 1rem; }
 
   .actions {
     display: grid;
@@ -754,6 +774,14 @@ main { padding: 0.3rem 0 clamp(2rem, 6vw, 4rem); }
 
 @container game-screen (max-height: 34rem) {
   .hero p { display: none; }
+}
+
+@container game-screen (max-height: 42rem) {
+  body[data-operation="clock"] .play {
+    grid-template-columns: minmax(6rem, 1.05fr) minmax(0, 1.95fr);
+    align-items: center;
+  }
+  .clock-face { width: min(100%, 32cqh, 9rem); }
 }
 
 @container game-screen (max-height: 31rem) or (orientation: landscape) {
