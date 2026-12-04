@@ -707,9 +707,12 @@ function voiceClip(round) {
   if (!question) return clips.finish;
   if (round.correct) {
     const praise = clips[correctVoiceKeys[round.index % correctVoiceKeys.length]];
-    if (operation === "multiplication") return combineVoiceClips(praise, clips.numbers[question.result]);
+    if (operation === "addition" || operation === "multiplication") {
+      return combineVoiceClips(praise, clips.numbers[question.result]);
+    }
     if (fractionShape) return combineVoiceClips(praise, mathAnswerClips[activeLanguage].fractions[question.denominator - 1]);
     if (clockFace) return combineVoiceClips(praise, ...spokenTime(question, clips.numbers, mathAnswerClips[activeLanguage]));
+    if (operation === "week") return combineVoiceClips(praise, clips.week[question.result]);
     return praise;
   }
   if (round.tried.size === 1) return clips.retry;
