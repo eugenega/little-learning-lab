@@ -45,12 +45,17 @@ body > main { padding-bottom: 0; }
   .game-footer { padding-block: 0.45rem 0.15rem; }
   .game-links {
     display: grid;
-    grid-template-columns: repeat(4, minmax(min-content, 1fr));
-    gap: 0.2rem;
+    grid-template-columns: repeat(6, minmax(min-content, 1fr));
+    gap: 0.1rem;
     padding-top: 0;
   }
-  .game-links a { padding-inline: 0.15rem; font-size: clamp(0.75rem, 3.4vw, 0.9rem); }
+  .game-links a { min-width: 2.75rem; padding-inline: 0.1rem; font-size: clamp(0.75rem, 3vw, 0.85rem); }
   .choice { min-height: clamp(3.5rem, 11cqh, 6rem); }
+}
+
+@media (max-width: 21rem) {
+  .game-links { gap: 0.0625rem; }
+  .game-links a { padding-inline: 0.05rem; }
 }
 
 @container game-screen (max-height: 30rem) {
@@ -71,6 +76,19 @@ body > main { padding-bottom: 0; }
     .masthead { padding-block: 0.15rem; }
     .range, .modes { margin-block: 0.3rem; }
     .board { padding-block: 0.35rem; }
+  }
+
+  @container game-screen (max-height: 19rem) {
+    .masthead, .game-footer { padding-block: 0; }
+    .range, .modes { margin-block: 0.2rem; }
+    .board { padding-block: 0.2rem; }
+    .board-top { padding-bottom: 0.2rem; }
+    .play { gap: 0.3rem; padding-top: 0.2rem; }
+    .choice { min-height: 2.75rem; }
+    .actions { gap: 0.25rem; margin-top: 0.2rem; }
+    .calendar-game .prompt { gap: 0.25rem; padding-block: 0.25rem; }
+    .finish { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+    .finish .action { grid-column: 1; grid-row: auto; }
   }
 }
 

@@ -1000,6 +1000,8 @@
       <a href="../times-garden/index.html" data-game="tables">Times tables</a>
       <a href="../fraction-garden/index.html" data-game="fractions">Fractions</a>
       <a href="../clock-garden/index.html" data-game="clock">Clock</a>
+      <a href="../week-garden/index.html" data-game="week">Days</a>
+      <a href="../month-garden/index.html" data-game="months">Months</a>
     </nav>
   </footer>
 
@@ -1007,6 +1009,7 @@
        Model and license: https://huggingface.co/hexgrad/Kokoro-82M
        Russian audio generated with Piper ru_RU-dmitri-medium.
        Voice and dataset credits: https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/dmitri/medium/MODEL_CARD -->
+  <script src="../game-settings.js"></script>
   <script type="application/json" id="voice-clips">
   {
     "en": {
@@ -1234,7 +1237,6 @@
     const roundSize = 8;
     const silentFeedbackMs = 900;
     const settingsKey = "letterGardenSettings";
-    const settingsMaxAge = 365 * 24 * 60 * 60;
     const nextSoundMode = { off: "voice", voice: "effects", effects: "off" };
     const correctVoiceKeys = ["correct", "correct-good", "correct-excellent", "correct-perfect"];
     const matchingCases = {
@@ -1440,33 +1442,6 @@
     let soundMode = "off";
     let playbackId = 0;
     let advanceTimer;
-
-    function loadSettings() {
-      try {
-        const prefix = `${settingsKey}=`;
-        const encoded = location.protocol === "file:"
-          ? localStorage.getItem(settingsKey)
-          : document.cookie.split(";").map((entry) => entry.trim())
-            .find((entry) => entry.startsWith(prefix))?.slice(prefix.length);
-        return encoded ? JSON.parse(decodeURIComponent(encoded)) ?? {} : {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveSettings() {
-      const encoded = encodeURIComponent(JSON.stringify({ language: activeLanguage, sound: soundMode }));
-      try {
-        if (location.protocol === "file:") {
-          localStorage.setItem(settingsKey, encoded);
-          return;
-        }
-        const secure = location.protocol === "https:" ? "; Secure" : "";
-        document.cookie = `${settingsKey}=${encoded}; Max-Age=${settingsMaxAge}; SameSite=Lax${secure}`;
-      } catch {
-        // Browser settings can restrict storage for this page.
-      }
-    }
 
     function text(key, values) {
       const template = languages[activeLanguage][key];
@@ -1770,7 +1745,7 @@
     }
     languageSelect.addEventListener("change", () => {
       setLanguage();
-      saveSettings();
+      gardenSettings.savePreference("language", activeLanguage);
       playCurrentAudio();
     });
     modeButtons.forEach((button) => {
@@ -1795,14 +1770,21 @@
       soundMode = nextSoundMode[soundMode];
       audioStatus.textContent = "";
       syncSound();
-      saveSettings();
+      gardenSettings.savePreference("sound", soundMode);
       playCurrentAudio();
     });
 
-    const settings = loadSettings();
-    languageSelect.value = Object.keys(languages).includes(settings.language) ? settings.language : "en";
-    if (Object.keys(nextSoundMode).includes(settings.sound)) soundMode = settings.sound;
-    setLanguage();
+    function applySettings() {
+      const settings = gardenSettings.load(settingsKey);
+      languageSelect.value = settings.language ?? activeLanguage;
+      soundMode = settings.sound ?? soundMode;
+      setLanguage();
+    }
+
+    applySettings();
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) applySettings();
+    });
   </script>
 </body>
 </html>

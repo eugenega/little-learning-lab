@@ -411,6 +411,17 @@ body[data-operation="clock"] .prompt {
   padding-block: 0.4rem;
 }
 
+.calendar-game .prompt {
+  gap: 0.35rem;
+  padding-block: 0.7rem;
+  text-align: center;
+}
+
+.calendar-name {
+  font: 800 clamp(1.125rem, 11cqi, 2.65rem) / 1.08 var(--display);
+  overflow-wrap: anywhere;
+}
+
 .prompt-caption {
   color: #68572e;
   font-size: 0.875rem;
@@ -512,6 +523,18 @@ body[data-operation="clock"] .prompt {
 body[data-operation="clock"] .choice-value {
   font-size: clamp(0.875rem, calc(9.75cqi - 0.25rem), 3.25rem);
   white-space: nowrap;
+}
+
+.calendar-game .choice {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 1.15rem 0.2rem 0.3rem;
+}
+
+.calendar-game .choice-value {
+  max-width: 100%;
+  font-size: clamp(0.8125rem, 4.15cqi, 1.65rem);
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .mark {
@@ -796,6 +819,12 @@ body[data-operation="clock"] .choice-value {
   .actions .action { justify-self: end; }
 }
 
+@media (max-width: 44rem) and (orientation: portrait) {
+  .calendar-game .play { grid-template-columns: minmax(0, 1fr); }
+  .calendar-game .prompt { padding-block: 0.55rem; }
+  .calendar-game .actions { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
 @media (max-width: 24rem) {
   .brand-mark { display: none; }
 }
@@ -807,7 +836,7 @@ body[data-operation="clock"] .choice-value {
   .hero { padding: 0.3rem 0.65rem; }
   .hero h1 { font-size: clamp(1rem, 2.7vw, 1.55rem); }
   .range { align-self: center; justify-self: start; margin: 0; }
-  body[data-operation="fractions"] .hero { grid-column: 1 / -1; }
+  body[data-operation="fractions"] .hero, .calendar-game .hero { grid-column: 1 / -1; }
   .hero + .board { margin-block-start: 0; }
 }
 

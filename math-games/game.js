@@ -2,10 +2,11 @@
 
 const roundSize = 8;
 const silentFeedbackMs = 900;
-const settingsMaxAge = 365 * 24 * 60 * 60;
 const nextSoundMode = { off: "voice", voice: "effects", effects: "off" };
 const correctVoiceKeys = ["correct", "correct-good", "correct-excellent", "correct-perfect"];
 const tableSize = 10;
+const daysPerWeek = 7;
+const monthsPerYear = 12;
 const operation = document.body.dataset.operation;
 const game = {
   addition: {
@@ -31,6 +32,18 @@ const game = {
     settingsKey: "clockGardenSettings",
     deckSize: (interval) => 12 * (60 / Number(interval)),
     question: clockQuestion,
+  },
+  week: {
+    settingsKey: "weekGardenSettings",
+    deckSize: () => 2 * daysPerWeek,
+    calendarSize: daysPerWeek,
+    question: calendarQuestion,
+  },
+  months: {
+    settingsKey: "monthGardenSettings",
+    deckSize: () => 2 * monthsPerYear,
+    calendarSize: monthsPerYear,
+    question: calendarQuestion,
   },
 }[operation];
 
@@ -100,6 +113,28 @@ const languages = {
       betweenHours: "The short hand is between {hour} and {nextHour}. The long hand points to {mark}.",
       correct: "Yes! It’s {result}.",
     },
+    calendar: {
+      after: "What’s next?",
+      before: "What came right before?",
+      correct: "Yes! It’s {result}.",
+    },
+    week: {
+      lead: "Days of",
+      emphasis: "the week",
+      tip: "Think about the order of the days.",
+      board: "Days of the week practice",
+      heading: "Pick the day",
+      items: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    },
+    months: {
+      lead: "Months of",
+      emphasis: "the year",
+      tip: "After December, the year starts again with January.",
+      board: "Months of the year practice",
+      heading: "Pick the month",
+      items: ["January", "February", "March", "April", "May", "June", "July", "August",
+        "September", "October", "November", "December"],
+    },
   },
   es: {
     language: "Idioma",
@@ -165,6 +200,28 @@ const languages = {
       onHour: "La manecilla corta apunta al {hour}. La larga apunta al 12.",
       betweenHours: "La manecilla corta está entre el {hour} y el {nextHour}. La larga apunta al {mark}.",
       correct: "¡Sí! La hora es {result}.",
+    },
+    calendar: {
+      after: "¿Qué sigue?",
+      before: "¿Qué iba justo antes?",
+      correct: "¡Sí! La respuesta es {result}.",
+    },
+    week: {
+      lead: "Días de",
+      emphasis: "la semana",
+      tip: "Piensa en el orden de los días.",
+      board: "Práctica de los días de la semana",
+      heading: "Elige el día",
+      items: ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
+    },
+    months: {
+      lead: "Meses de",
+      emphasis: "el año",
+      tip: "Después de diciembre, el año vuelve a empezar en enero.",
+      board: "Práctica de los meses del año",
+      heading: "Elige el mes",
+      items: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+        "septiembre", "octubre", "noviembre", "diciembre"],
     },
   },
   ru: {
@@ -232,6 +289,28 @@ const languages = {
       betweenHours: "Короткая стрелка между числами {hour} и {nextHour}. Длинная стрелка на {mark}.",
       correct: "Верно! На часах {result}.",
     },
+    calendar: {
+      after: "Что дальше?",
+      before: "Что шло перед ним?",
+      correct: "Верно! Ответ — {result}.",
+    },
+    week: {
+      lead: "Дни",
+      emphasis: "недели",
+      tip: "Вспомни, в каком порядке идут дни.",
+      board: "Упражнение на дни недели",
+      heading: "Выбери день",
+      items: ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"],
+    },
+    months: {
+      lead: "Месяцы",
+      emphasis: "года",
+      tip: "После декабря начинается новый год, с января.",
+      board: "Упражнение на месяцы года",
+      heading: "Выбери месяц",
+      items: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август",
+        "сентябрь", "октябрь", "ноябрь", "декабрь"],
+    },
   },
 };
 
@@ -252,6 +331,7 @@ const choices = [...document.querySelectorAll(".choice")].map((button) => ({
 }));
 const fractionShape = get("fraction-shape");
 const clockFace = get("clock-face");
+const calendarName = get("calendar-name");
 const audioPlayer = new Audio();
 const audioAvailable = Boolean(audioPlayer.canPlayType("audio/mpeg"));
 const rounds = new Map();
@@ -262,33 +342,6 @@ let stars = 0;
 let soundMode = "off";
 let playbackId = 0;
 let advanceTimer;
-
-function loadSettings() {
-  try {
-    const prefix = `${game.settingsKey}=`;
-    const encoded = location.protocol === "file:"
-      ? localStorage.getItem(game.settingsKey)
-      : document.cookie.split(";").map((entry) => entry.trim())
-        .find((entry) => entry.startsWith(prefix))?.slice(prefix.length);
-    return encoded ? JSON.parse(decodeURIComponent(encoded)) ?? {} : {};
-  } catch {
-    return {};
-  }
-}
-
-function saveSettings() {
-  const encoded = encodeURIComponent(JSON.stringify({ language: activeLanguage, sound: soundMode, difficulty }));
-  try {
-    if (location.protocol === "file:") {
-      localStorage.setItem(game.settingsKey, encoded);
-      return;
-    }
-    const secure = location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${game.settingsKey}=${encoded}; Max-Age=${settingsMaxAge}; SameSite=Lax${secure}`;
-  } catch {
-    // Browser settings can restrict storage for this page.
-  }
-}
 
 function format(template, values) {
   return template.replace(/\{(\w+)\}/g, (_, name) => values[name]);
@@ -375,6 +428,21 @@ function clockQuestion(sample, interval) {
   return makeQuestion({ hour, minute, nextHour, result }, alternatives);
 }
 
+function calendarQuestion(sample) {
+  const size = game.calendarSize;
+  const item = sample % size;
+  const before = sample >= size;
+  const offset = before ? -1 : 1;
+  const result = (item + offset + size) % size;
+  const alternatives = Array.from({ length: size }, (_, index) => index)
+    .filter((index) => index !== item && index !== result);
+  return makeQuestion({ item, direction: before ? "before" : "after", result }, alternatives);
+}
+
+function calendarItem(index) {
+  return languages[activeLanguage][operation].items[index];
+}
+
 function newRound(setting) {
   return {
     questions: drawSamples(setting).map((sample) => game.question(sample, setting)),
@@ -402,12 +470,14 @@ function updateProgress(round) {
 }
 
 function answerFeedback(round, question) {
+  const result = calendarName ? calendarItem(question.result) : question.result;
   if (round.correct) {
     if (fractionShape) return text(question.denominator === 1 ? "wholeCircle" : "correctFraction", question);
     if (clockFace) return format(languages[activeLanguage].clock.correct, question);
+    if (calendarName) return format(languages[activeLanguage].calendar.correct, { result });
     return text("correctEquation", { ...question, symbol: game.symbol });
   }
-  if (round.tried.size === 2) return text("hint", question);
+  if (round.tried.size === 2) return text("hint", { result });
   return text(round.tried.size ? "retry" : "instruction");
 }
 
@@ -418,7 +488,7 @@ function accessibleChoice(value) {
 
 function updateAnswers(round, question) {
   choices.forEach(({ button, value, mark }, index) => {
-    const option = question.options[index];
+    const option = calendarName ? calendarItem(question.options[index]) : question.options[index];
     const correct = round.correct && index === question.answer;
     const tried = round.tried.has(index);
     const inactive = round.correct || tried;
@@ -534,6 +604,12 @@ function renderRound() {
       ...question,
       mark: question.minute / 5,
     }));
+  } else if (calendarName) {
+    const name = calendarItem(question.item);
+    const cue = languages[activeLanguage].calendar[question.direction];
+    calendarName.textContent = name;
+    get("calendar-direction").textContent = cue;
+    prompt.setAttribute("aria-label", `${name}. ${cue}`);
   } else {
     get("left-number").textContent = question.left;
     get("right-number").textContent = question.right;
@@ -613,17 +689,35 @@ function syncSound() {
   get("sound-text").textContent = status;
 }
 
+function combineVoiceClips(...clips) {
+  // Combine MP3 frames so one playback starts from the player's tap.
+  return btoa(clips.map((clip) => atob(clip)).join(""));
+}
+
+function spokenTime({ hour, minute }, numbers, { exactHours, hourOverrides, minuteOverrides }) {
+  const exactHour = exactHours[hour - 1];
+  if (minute === 0) return [exactHour];
+  const hourClip = activeLanguage === "es" ? exactHour : hourOverrides[hour] ?? numbers[hour];
+  return [hourClip, minuteOverrides[minute] ?? numbers[minute]];
+}
+
 function voiceClip(round) {
   const clips = mathVoiceClips[activeLanguage];
   const question = round.questions[round.index];
   if (!question) return clips.finish;
-  if (round.correct) return clips[correctVoiceKeys[round.index % correctVoiceKeys.length]];
+  if (round.correct) {
+    const praise = clips[correctVoiceKeys[round.index % correctVoiceKeys.length]];
+    if (operation === "multiplication") return combineVoiceClips(praise, clips.numbers[question.result]);
+    if (fractionShape) return combineVoiceClips(praise, mathAnswerClips[activeLanguage].fractions[question.denominator - 1]);
+    if (clockFace) return combineVoiceClips(praise, ...spokenTime(question, clips.numbers, mathAnswerClips[activeLanguage]));
+    return praise;
+  }
   if (round.tried.size === 1) return clips.retry;
   if (fractionShape) return clips.fractions;
   if (clockFace) return clips.clock;
+  if (calendarName) return combineVoiceClips(clips[operation][question.item], clips[question.direction]);
   const { left, right } = question;
-  // Combine MP3 frames so one playback starts from the player's tap.
-  return btoa(atob(clips.numbers[left]) + atob(clips[game.operatorClip]) + atob(clips.numbers[right]));
+  return combineVoiceClips(clips.numbers[left], clips[game.operatorClip], clips.numbers[right]);
 }
 
 function audioClip(round) {
@@ -692,12 +786,12 @@ for (let index = 0; index < roundSize; index++) {
 }
 languageSelect.addEventListener("change", () => {
   setLanguage();
-  saveSettings();
+  gardenSettings.savePreference("language", activeLanguage);
   playCurrentAudio();
 });
 difficultySelect?.addEventListener("change", () => {
   selectRound();
-  saveSettings();
+  gardenSettings.saveDifficulty(game.settingsKey, difficulty);
   playCurrentAudio();
 });
 choices.forEach(({ button }, index) => button.addEventListener("click", () => choose(index)));
@@ -715,14 +809,21 @@ soundButton.addEventListener("click", () => {
   soundMode = nextSoundMode[soundMode];
   audioStatus.textContent = "";
   syncSound();
-  saveSettings();
+  gardenSettings.savePreference("sound", soundMode);
   playCurrentAudio();
 });
 
-const settings = loadSettings();
-if (Object.keys(languages).includes(settings.language)) languageSelect.value = settings.language;
-if (Object.keys(nextSoundMode).includes(settings.sound)) soundMode = settings.sound;
-if (difficultySelect && [...difficultySelect.options].some((option) => option.value === settings.difficulty)) {
-  difficultySelect.value = settings.difficulty;
+function applySettings() {
+  const settings = gardenSettings.load(game.settingsKey);
+  languageSelect.value = settings.language ?? activeLanguage;
+  soundMode = settings.sound ?? soundMode;
+  if (difficultySelect && [...difficultySelect.options].some((option) => option.value === settings.difficulty)) {
+    difficultySelect.value = settings.difficulty;
+  }
+  setLanguage();
 }
-setLanguage();
+
+applySettings();
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) applySettings();
+});

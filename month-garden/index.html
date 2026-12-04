@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5ea">
+  <title>Month Garden</title>
+  <link rel="stylesheet" href="../math-games/game.css">
+  <link rel="stylesheet" href="../game-links.css">
+  <script defer src="../game-settings.js"></script>
+  <script defer src="../math-games/audio.js"></script>
+  <script defer src="../math-games/game.js"></script>
+  <script defer src="../game-links.js"></script>
+</head>
+<body class="calendar-game" data-operation="months">
+  <header class="shell masthead">
+    <p class="brand" lang="en"><span class="brand-mark" aria-hidden="true"><span></span></span>Month Garden</p>
+    <div class="tools">
+      <p class="stars"><span class="star" aria-hidden="true"></span><span id="star-count"><span id="star-number">0</span> <span id="star-unit" class="star-unit">stars</span></span></p>
+      <button type="button" id="sound" class="sound" aria-label="Sound off. Turn on voice." data-sound-mode="off" title="Turn on voice">
+        <span class="speaker" aria-hidden="true"></span><span id="sound-text" class="sound-text">Sound off</span>
+      </button>
+      <label class="language">
+        <span id="language-code" aria-hidden="true">EN</span>
+        <select id="language" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="ru" lang="ru">Русский</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="shell">
+    <p class="audio-status" id="audio-status" role="status"></p>
+    <noscript><p class="script-notice">Turn on JavaScript in your browser to play Month Garden.</p></noscript>
+
+    <section class="hero" aria-labelledby="game-title">
+      <img class="hero-art" src="../math-games/garden.webp" width="1100" height="496" alt="">
+      <div>
+        <h1 id="game-title">
+          <span id="title-lead">Months of</span>
+          <span id="title-emphasis" class="hero-emphasis">the year</span>
+        </h1>
+        <p id="tip">After December, the year starts again with January.</p>
+      </div>
+    </section>
+
+    <section class="board" id="board" aria-label="Months of the year practice">
+      <div class="board-top">
+        <p id="round-counter" class="round-counter">Problem 1 of 8</p>
+        <div id="progress" class="progress" role="progressbar" aria-label="Correct answers this round" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"></div>
+      </div>
+
+      <div class="play" id="play">
+        <div class="prompt" id="prompt" role="group" aria-label="December. What’s next?" tabindex="-1">
+          <p id="calendar-name" class="calendar-name" aria-hidden="true">December</p>
+          <p id="calendar-direction" class="prompt-caption" aria-hidden="true">What’s next?</p>
+        </div>
+
+        <div class="answers">
+          <h2 id="answer-heading">Pick the month</h2>
+          <div class="choices" id="choices" role="group" aria-labelledby="answer-heading">
+            <button type="button" class="choice"><span class="choice-value"></span><span class="mark" aria-hidden="true"></span></button>
+            <button type="button" class="choice"><span class="choice-value"></span><span class="mark" aria-hidden="true"></span></button>
+            <button type="button" class="choice"><span class="choice-value"></span><span class="mark" aria-hidden="true"></span></button>
+          </div>
+          <div class="actions">
+            <p id="feedback" class="feedback" role="status" aria-atomic="true">Earn a star for each correct answer.</p>
+            <button type="button" class="action" id="next" hidden><span id="next-label">Next problem</span><span class="arrow" aria-hidden="true"></span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="finish" id="finish" hidden>
+        <div class="finish-art" aria-hidden="true"><span class="star"></span><span class="star"></span><span class="star"></span></div>
+        <h2 id="finish-heading" tabindex="-1">Round complete!</h2>
+        <p id="finish-summary">You earned 8 stars this round.</p>
+        <button type="button" class="action" id="again"><span id="again-label">Play again</span><span class="arrow" aria-hidden="true"></span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell game-footer">
+    <nav class="game-links" aria-label="Other games">
+      <a href="../letter-garden/index.html" data-game="letters">Letters</a>
+      <a href="../number-garden/index.html" data-game="addition">Addition</a>
+      <a href="../times-garden/index.html" data-game="tables">Times tables</a>
+      <a href="../fraction-garden/index.html" data-game="fractions">Fractions</a>
+      <a href="../clock-garden/index.html" data-game="clock">Clock</a>
+      <a href="../week-garden/index.html" data-game="week">Days</a>
+    </nav>
+  </footer>
+</body>
+</html>
